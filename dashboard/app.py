@@ -1,5 +1,5 @@
 """Streamlit UI: python -m streamlit run dashboard/app.py
-Files are processed in memory on your machine and are never stored. For large files use the CLI."""
+Files are processed in memory by the machine running the app. For private files, use the local CLI."""
 
 import io
 import sys
@@ -16,8 +16,15 @@ MAX_BYTES = 200 * 1024 * 1024
 
 st.set_page_config(page_title="AES File Encryptor", layout="centered")
 st.title("AES File Encryptor")
-st.caption("AES-256-GCM with a scrypt-derived key. Processing happens locally in memory. "
-           "If you forget the password, the data cannot be recovered.")
+st.caption(
+    "AES-256-GCM with a scrypt-derived key. Files are processed in memory "
+    "by the machine running this application. When hosted, that means the "
+    "hosting server, not your personal computer."
+)
+st.warning(
+    "Security notice: Do not upload confidential, sensitive, or personal "
+    "files to this public demo. Use the local CLI for private files."
+)
 
 encrypt_tab, decrypt_tab = st.tabs(["Encrypt", "Decrypt"])
 
