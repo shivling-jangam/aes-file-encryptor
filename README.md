@@ -42,7 +42,7 @@ python -m app.cli generate-key my.key                # random 32-byte key, mode 
 python -m app.cli encrypt report.pdf --key-file my.key
 export PW='your long passphrase'; python -m app.cli decrypt report.pdf.aefe --password-env PW
 
-python -m streamlit run dashboard/app.py             # small files (up to 100 MB) in the browser, processed locally
+python -m streamlit run dashboard/app.py             # files (up to 200 MB per file), processed locally
 ```
 Passwords are never accepted as command-line arguments, because they would end up in shell history and process lists.
 Existing files are never overwritten without `--force`. Outputs are created with owner-only permissions (600).
@@ -63,7 +63,31 @@ with the demo password `demo-Password-2026!` (a public demo password; never reus
 - Keys and plaintext live in Python memory, which cannot be reliably wiped, and may reach swap.
 - Lost password or key file means unrecoverable data. There is no recovery mechanism or key rotation.
 - No public-key mode, no folder encryption (archive first with `tar`), no compression.
-- Not independently audited. Verified on Linux with Python 3.12 only; not yet tested on macOS.
+- Not independently audited. Automated CI runs on Linux with Python 3.12. Local tests and CLI smoke tests have also been run on macOS.
 
 ## Future improvements
 Folder support via tar, public-key encryption (X25519), a passphrase generator, progress bars, and a reviewed interoperable format.
+
+## Dashboard Screenshots
+
+The Streamlit dashboard provides separate Encrypt and Decrypt workflows.
+
+![AES File Encryptor dashboard](docs/images/dashboard-overview.png)
+
+The dashboard accepts files up to **200 MB per file**.
+
+## Testing and Verification
+
+- **37 automated tests passed** using `pytest`.
+- GitHub Actions CI runs the test suite on Linux with Python 3.12.
+- CLI smoke tests verified key generation, encryption, authenticated verification, and decryption.
+- A byte-for-byte comparison confirmed that the decrypted test file matched the original.
+- Generated key files use owner-only permissions (`600`).
+
+## Live Demo
+
+There is currently no hosted live demo. Run the dashboard locally using:
+
+    python -m streamlit run dashboard/app.py
+
+The application is designed for local, offline processing. No hosted deployment is currently provided.

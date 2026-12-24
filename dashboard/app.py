@@ -12,7 +12,7 @@ import streamlit as st  # noqa: E402
 from app.crypto import DecryptionError, FormatError, decrypt_bytes, encrypt_bytes, read_header  # noqa: E402
 from app.files import FileError, SUFFIX, check_new_password  # noqa: E402
 
-MAX_BYTES = 100 * 1024 * 1024
+MAX_BYTES = 200 * 1024 * 1024
 
 st.set_page_config(page_title="AES File Encryptor", layout="centered")
 st.title("AES File Encryptor")
@@ -30,7 +30,7 @@ with encrypt_tab:
             if upload is None:
                 raise FileError("Choose a file first.")
             if upload.size > MAX_BYTES:
-                raise FileError("File is over 100 MB. Use the command line tool for large files.")
+                raise FileError("File is over 200 MB. Use the command line tool for large files.")
             check_new_password(password)
             if password != repeat:
                 raise FileError("Passwords do not match.")
@@ -52,7 +52,7 @@ with decrypt_tab:
             if blob_upload is None:
                 raise FileError("Choose a file first.")
             if blob_upload.size > MAX_BYTES:
-                raise FileError("File is over 100 MB. Use the command line tool for large files.")
+                raise FileError("File is over 200 MB. Use the command line tool for large files.")
             read_header(io.BytesIO(blob_upload.getvalue()[:64]))
             with st.spinner("Decrypting..."):
                 plain = decrypt_bytes(blob_upload.getvalue(), dec_password)
