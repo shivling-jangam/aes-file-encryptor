@@ -1,0 +1,2 @@
+Hello from AES File Encryptor.
+This is a synthetic sample file.
