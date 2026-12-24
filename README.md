@@ -86,8 +86,12 @@ The dashboard accepts files up to **200 MB per file**.
 
 ## Live Demo
 
-There is currently no hosted live demo. Run the dashboard locally using:
+Try the hosted AES File Encryptor dashboard:
+
+[Open Live Demo](https://aes-file-encryptor-eoamfqovrxpcowjvefw6ib.streamlit.app)
+
+The hosted dashboard processes files on the hosting server. Do not upload confidential, sensitive, or personal files. Use the local CLI for private files.
+
+To run the dashboard locally:
 
     python -m streamlit run dashboard/app.py
-
-The application is designed for local, offline processing. No hosted deployment is currently provided.
