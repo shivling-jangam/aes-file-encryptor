@@ -95,3 +95,13 @@ The hosted dashboard processes files on the hosting server. Do not upload confid
 To run the dashboard locally:
 
     python -m streamlit run dashboard/app.py
+
+    ## Author
+
+**Shivling Jangam**  
+B.Tech AI & ML Student | Aspiring SOC Analyst | Cybersecurity Enthusiast
+
+- **GitHub:** [shivling-jangam](https://github.com/shivling-jangam)
+- **LinkedIn:** [Shivling Jangam](https://www.linkedin.com/in/shivling-jangam-55a37a415/)
+
+This project was developed as part of my cybersecurity learning journey, focusing on secure file encryption, authenticated encryption, and practical security engineering.
