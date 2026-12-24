@@ -54,6 +54,27 @@ def test_output_rules(folder):
     assert src.read_bytes() == b"hello world"
 
 
+
+def test_output_created_during_encryption_is_never_overwritten(folder, monkeypatch):
+    import app.files as file_ops
+
+    src = make(folder)
+    target = folder / "collision.aefe"
+    real_encrypt_stream = file_ops.encrypt_stream
+
+    def create_collision(reader, writer, **kwargs):
+        target.write_bytes(b"existing important data")
+        return real_encrypt_stream(reader, writer, **kwargs)
+
+    monkeypatch.setattr(file_ops, "encrypt_stream", create_collision)
+
+    with pytest.raises(FileError, match="already exists"):
+        encrypt_file(src, target, password=PW, **FAST)
+
+    assert target.read_bytes() == b"existing important data"
+    assert not list(folder.glob(".aefe-*.tmp"))
+
+
 def test_input_rules_and_weak_passwords(folder):
     for bad in (folder / "nope.txt", folder, str(folder / "x" / "..")):
         with pytest.raises(FileError):
@@ -130,6 +151,22 @@ def test_key_files(folder):
         read_key_file(folder / "missing.key")
     os.chmod(key_path, 0o644)
     assert not key_file_is_private(key_path)
+
+
+
+def test_force_key_generation_replaces_symlink_without_touching_target(folder):
+    original = folder / "original.txt"
+    original.write_bytes(b"important original data")
+
+    key_path = folder / "linked.key"
+    key_path.symlink_to(original)
+
+    generate_key_file(key_path, force=True)
+
+    assert not key_path.is_symlink()
+    assert original.read_bytes() == b"important original data"
+    assert len(read_key_file(key_path)) == 32
+    assert stat.S_IMODE(key_path.stat().st_mode) == 0o600
 
 
 def test_bundled_sample_decrypts_with_demo_password(folder):

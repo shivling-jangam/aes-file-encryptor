@@ -43,13 +43,22 @@ def _destination(src: Path, dst, default_name: str, force: bool) -> Path:
     return out
 
 
-def _write_atomically(out: Path, action) -> None:
-    """Write to a private temp file beside the target, then rename. No partial output on failure."""
-    fd, temp = tempfile.mkstemp(dir=out.parent, prefix=".aefe-", suffix=".tmp")  # created with mode 0600
+def _write_atomically(out: Path, action, *, force: bool = False) -> None:
+    """Write privately, then atomically create or replace the destination."""
+    fd, temp = tempfile.mkstemp(dir=out.parent, prefix=".aefe-", suffix=".tmp")
     try:
         with os.fdopen(fd, "wb") as handle:
             action(handle)
-        os.replace(temp, out)
+
+        if force:
+            os.replace(temp, out)
+        else:
+            # Atomic no-clobber creation: fails if any destination already exists.
+            try:
+                os.link(temp, out)
+            except FileExistsError:
+                raise FileError("Output file already exists. Use --force to replace it.") from None
+            os.unlink(temp)
     except BaseException:
         try:
             os.unlink(temp)
@@ -71,7 +80,7 @@ def encrypt_file(src, dst=None, *, password=None, key=None, force=False, chunk_s
             stats.update(encrypt_stream(reader, handle, password=password, key=key,
                                         chunk_size=chunk_size, n_log2=n_log2))
 
-    _write_atomically(out, run)
+    _write_atomically(out, run, force=force)
     return {"output": str(out), **stats}
 
 
@@ -86,7 +95,7 @@ def decrypt_file(src, dst=None, *, password=None, key=None, force=False) -> dict
         with open(source, "rb") as reader:
             stats.update(decrypt_stream(reader, handle, password=password, key=key))
 
-    _write_atomically(out, run)
+    _write_atomically(out, run, force=force)
     return {"output": str(out), **stats}
 
 
@@ -114,11 +123,13 @@ def generate_key_file(path, force: bool = False) -> None:
         raise FileError("Output folder does not exist.")
     if os.path.lexists(target) and not force:
         raise FileError("Key file already exists. Use --force to replace it.")
-    flags = os.O_WRONLY | os.O_CREAT | (os.O_TRUNC if force else os.O_EXCL)
-    fd = os.open(target, flags, stat.S_IRUSR | stat.S_IWUSR)
-    with os.fdopen(fd, "wb") as handle:
+
+    def write_key(handle):
         handle.write(os.urandom(32))
-    os.chmod(target, stat.S_IRUSR | stat.S_IWUSR)
+
+    # The temporary file is created with owner-only permissions.
+    # Atomic replacement replaces a destination symlink itself, not its target.
+    _write_atomically(target, write_key, force=force)
 
 
 def read_key_file(path) -> bytes:
