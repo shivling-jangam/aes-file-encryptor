@@ -1,5 +1,7 @@
 # AES File Encryptor
 
+[![AES File Encryptor CI](https://github.com/shivling-jangam/aes-file-encryptor/actions/workflows/ci.yml/badge.svg)](https://github.com/shivling-jangam/aes-file-encryptor/actions/workflows/ci.yml)
+
 A security-engineering portfolio project that encrypts and decrypts files with **AES-256-GCM**, using a
 password-derived key (scrypt) or a random key file. It streams files in 1 MiB chunks, so large files do not need
 much memory. It has a command line tool and a small Streamlit UI. It merges the "File Encryption & Decryption Tool"
